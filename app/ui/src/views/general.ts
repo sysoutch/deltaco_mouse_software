@@ -30,11 +30,11 @@ export function render(root: HTMLElement): void {
     ? `<div class="fact"><div class="fact-label">Battery</div><div class="fact-value">${battery}</div></div>
        <div class="fact"><div class="fact-label">Firmware</div><div class="fact-value">${escapeHtml(r.firmware ?? "–")}</div></div>`
     : "";
-  const profileButton = s.mouse.profile_button
+  const profileButton = s.mouse.profile_button_text
     ? `<div class="row">
           <div class="row-text"><div class="row-title">Next profile with the mouse</div>
-            <div class="row-desc">G9, the rear button behind the scroll wheel, switches to the next profile. Works once a profile is on the mouse.</div></div>
-          ${toggle("profile-button", s.settings.profile_button, "Next profile with G9, the button behind the scroll wheel")}
+            <div class="row-desc">${escapeHtml(s.mouse.profile_button_text)}</div></div>
+          ${toggle("profile-button", s.settings.profile_button, "Next profile with the mouse")}
         </div>`
     : "";
   root.innerHTML = `

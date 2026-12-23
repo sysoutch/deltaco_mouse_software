@@ -2,7 +2,7 @@
 //! (`%APPDATA%\dm220\profiles.toml` on Windows). Shared by the CLI and the desktop app, so a
 //! profile saved in one shows up in the other.
 
-use crate::mouse::Model;
+use crate::model::Model;
 use crate::protocol;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
@@ -104,8 +104,8 @@ impl Profile {
         if self.stages.is_empty() || self.stages.len() > protocol::STAGE_COUNT {
             bail!("A profile needs 1 to {} stages.", protocol::STAGE_COUNT);
         }
-        if let Some(dpi) = self.dpis().find(|dpi| !Model::ALL.iter().any(|m| m.supports_dpi(*dpi))) {
-            let ranges: Vec<String> = Model::ALL.iter().map(|m| format!("{}: {}", m.name(), m.dpi_text())).collect();
+        if let Some(dpi) = self.dpis().find(|dpi| !Model::all().iter().any(|m| m.supports_dpi(*dpi))) {
+            let ranges: Vec<String> = Model::all().iter().map(|m| format!("{}: {}", m.name(), m.dpi_text())).collect();
             bail!("{dpi} DPI is not possible. {}.", ranges.join(". "));
         }
         Ok(())
@@ -371,28 +371,28 @@ mod tests {
     #[test]
     fn next_wraps_around() {
         let mut s = Store::with_defaults();
-        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("factory"));
+        assert_eq!(s.next_name(Model::default()).as_deref(), Some("factory"));
         s.active = Some("original".into());
-        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("factory"));
+        assert_eq!(s.next_name(Model::default()).as_deref(), Some("factory"));
     }
 
     #[test]
     fn next_skips_profiles_the_mouse_cannot_use() {
         let mut s = Store { profiles: BTreeMap::new(), ..Store::with_defaults() };
-        assert_eq!(s.next_name(Model::Dm220), None);
+        assert_eq!(s.next_name(Model::default()), None);
         s.upsert(None, "a", Profile::new(vec![800])).unwrap();
         s.upsert(None, "b", Profile::new(vec![150])).unwrap();
         s.upsert(None, "c", Profile::new(vec![1600])).unwrap();
         s.active = Some("a".into());
-        assert_eq!(s.next_name(Model::G502Hero).as_deref(), Some("b"));
-        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("c"));
+        assert_eq!(s.next_name(Model::by_id("g502-hero").unwrap()).as_deref(), Some("b"));
+        assert_eq!(s.next_name(Model::default()).as_deref(), Some("c"));
         // The active profile itself may be the one the mouse cannot use.
         s.active = Some("b".into());
-        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("c"));
+        assert_eq!(s.next_name(Model::default()).as_deref(), Some("c"));
         // Nothing fits.
         s.remove("a").unwrap();
         s.remove("c").unwrap();
-        assert_eq!(s.next_name(Model::Dm220), None);
+        assert_eq!(s.next_name(Model::default()), None);
     }
 
     #[test]

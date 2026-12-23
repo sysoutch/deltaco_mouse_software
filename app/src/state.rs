@@ -2,7 +2,7 @@
 
 use crate::palette;
 use crate::settings::Settings;
-use dm220::mouse::Model;
+use dm220::model::Model;
 use dm220::profiles::{Aim, Store};
 use dm220::protocol;
 use serde::Serialize;
@@ -87,9 +87,9 @@ pub struct ProfileView {
 pub struct MouseView {
     pub name: &'static str,
     pub wireless: bool,
-    pub stage_leds: bool,
-    pub profile_button: bool,
-    pub dpi_text: &'static str,
+    pub stage_leds: &'static [String],
+    pub profile_button_text: Option<&'static str>,
+    pub dpi_text: String,
     pub stage_button_text: &'static str,
 }
 
@@ -147,8 +147,8 @@ impl Snapshot {
             mouse: MouseView {
                 name: model.name(),
                 wireless: model.wireless(),
-                stage_leds: model.has_stage_leds(),
-                profile_button: model.has_profile_button(),
+                stage_leds: model.stage_leds(),
+                profile_button_text: model.profile_button_text(),
                 dpi_text: model.dpi_text(),
                 stage_button_text: model.stage_button_text(),
             },

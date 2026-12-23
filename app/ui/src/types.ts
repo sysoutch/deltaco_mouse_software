@@ -31,10 +31,10 @@ export interface MouseView {
   name: string;
   /** Has a battery and a USB receiver. */
   wireless: boolean;
-  /** Shows each stage in its own LED colour. */
-  stage_leds: boolean;
-  /** Has a button that can switch profiles. */
-  profile_button: boolean;
+  /** LED colour it shows for each stage, in stage order; empty if it shows none. */
+  stage_leds: string[];
+  /** What its profile button does; null if it has none. */
+  profile_button_text: string | null;
   /** The DPI values it supports, in words. */
   dpi_text: string;
   /** What the mouse's DPI buttons do with a profile's stages. */

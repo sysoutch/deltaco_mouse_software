@@ -4,7 +4,7 @@ use dm220::device::Receiver;
 use std::time::{Duration, Instant};
 
 fn main() -> anyhow::Result<()> {
-    let mut rx = Receiver::open()?;
+    let mut rx = Receiver::open(dm220::model::Model::default().usb())?;
     let mut last: Option<Vec<u8>> = None;
     let start = Instant::now();
     println!("Watching for 30 s. Press the DPI button a few times, a second or two apart.");

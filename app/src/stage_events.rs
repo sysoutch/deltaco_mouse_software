@@ -1,11 +1,12 @@
-//! Follows the mouse's DPI and profile buttons. The DM220 switches stage itself and reports it; on the
-//! G502 HERO the app does the switching. Each change updates the current stage and shows the
+//! Follows the mouse's DPI and profile buttons. Some mice (DM220) switch stage themselves and
+//! report it; on others (G502 HERO) the app does the switching. Each change updates the current stage and shows the
 //! stage popup.
 
 use crate::actions;
 use crate::popup::{self, Popup};
 use crate::state::{AppState, profile_color};
-use dm220::mouse::{Model, MouseEvents, StageEvent, step_stage};
+use dm220::model::Model;
+use dm220::mouse::{MouseEvents, StageEvent, step_stage};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 

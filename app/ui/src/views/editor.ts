@@ -7,12 +7,10 @@ import { $, $all, $maybe } from "../dom";
 import * as recorder from "../recorder";
 import { ui, draft, isDirty, savedProfile, AIM_BUTTONS } from "../state";
 
-/** LED colour the DM220 shows for each stage, in stage order. */
-const LED_NAMES = ["Red", "Green", "Blue", "Magenta", "Yellow"];
-
 /** The small text under a stage that is in use by the profile. */
 function stageNote(i: number): string {
-  return ui.snap.mouse.stage_leds ? `${LED_NAMES[i]} LED` : "";
+  const led = ui.snap.mouse.stage_leds[i];
+  return led ? `${led} LED` : "";
 }
 
 function stageRow(i: number): string {
@@ -22,11 +20,11 @@ function stageRow(i: number): string {
   const dpi = d.stages[i];
   // The stage the mouse is on right now (DPI button or last switch), for the profile on the mouse.
   const current = !off && !!d.originalName && ui.snap.active === d.originalName && ui.snap.current_stage === i + 1;
-  const sub = off ? "Off" : current ? "In use now" : stageNote(i);
+  const sub = off ? "Off" : current ? "In use now" : escapeHtml(stageNote(i));
   const disabled = off ? "disabled" : "";
   return `
     <div class="stage ${off ? "off" : ""} ${current ? "current" : ""}" data-stage="${i}" style="--led:var(--led-${i + 1})">
-      <span class="led" title="${ui.snap.mouse.stage_leds ? `${LED_NAMES[i]} LED on the mouse` : ""}"></span>
+      <span class="led" title="${escapeHtml(stageNote(i) && `${stageNote(i)} on the mouse`)}"></span>
       <span class="stage-label">Stage ${i + 1}<small>${sub}</small></span>
       <input class="slider" type="range" min="0" max="${stops.length - 1}" step="1" value="${indexOf(stops, dpi)}"
         style="--fill:${fillPercent(stops, dpi)}%" data-i="${i}" ${disabled} aria-label="Stage ${i + 1} DPI">
@@ -167,7 +165,7 @@ export function render(root: HTMLElement): void {
       <div id="name-msg"></div>
       <section class="card">
         <div class="card-head">
-          <div><h2>DPI stages</h2><p class="hint">${ui.snap.mouse.stage_button_text}</p></div>
+          <div><h2>DPI stages</h2><p class="hint">${escapeHtml(ui.snap.mouse.stage_button_text)}</p></div>
           <div class="count-control">Stages<div class="segmented" role="group" aria-label="Stages in use">${counts}</div></div>
         </div>
         <div class="stages">${Array.from({ length: ui.snap.max_stages }, (_, i) => stageRow(i)).join("")}</div>

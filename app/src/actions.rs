@@ -5,7 +5,7 @@ use crate::popup::{self, Popup};
 use crate::state::{AppState, ReceiverInfo, Snapshot, profile_color};
 use crate::{hotkeys, tray};
 use anyhow::{Result, anyhow};
-use dm220::mouse::{Model, Mouse, MouseStatus};
+use dm220::mouse::{Mouse, MouseStatus};
 use dm220::profiles::{Profile, Store};
 use std::sync::OnceLock;
 use std::sync::mpsc::{Sender, channel};
@@ -117,7 +117,7 @@ fn set_receiver(app: &AppHandle, change: impl FnOnce(&mut ReceiverInfo)) {
     change(&mut app.state::<AppState>().receiver.lock().unwrap());
 }
 
-/// Looks for the mouse and reads battery and firmware. A G502 HERO that was plugged in again (or
+/// Looks for the mouse and reads battery and firmware. A mouse that was plugged in again (or
 /// lost its settings some other way) gets the active profile back. Returns true if anything the
 /// user sees changed.
 pub fn refresh_receiver(app: &AppHandle) -> bool {
@@ -202,13 +202,13 @@ pub fn reload_store(app: &AppHandle) -> Result<()> {
     Ok(())
 }
 
-/// After an outside edit of the active profile: a G502 HERO only knows one DPI at a time, so set
-/// the one for the stage it is on. The DM220 got its stages from whoever made the edit.
+/// After an outside edit of the active profile: a mouse that only knows one DPI at a time gets
+/// the one for the stage it is on. One that stores the stages got them from whoever made the edit.
 fn sync_stage(app: &AppHandle) -> Result<()> {
     let state = app.state::<AppState>();
     let _device = state.device_lock.lock().unwrap();
     let mut mouse = open_mouse(&state)?;
-    if mouse.model() == Model::G502Hero {
+    if !mouse.stores_stages() {
         restore_profile(&state, &mut mouse)?;
     }
     Ok(())

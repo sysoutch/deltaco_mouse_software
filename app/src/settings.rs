@@ -1,7 +1,7 @@
 //! Settings that only the desktop app uses, kept apart from the shared profiles file.
 
 use anyhow::{Context, Result};
-use dm220::mouse::Model;
+use dm220::model::Model;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -72,12 +72,13 @@ mod tests {
     fn older_settings_files_get_the_profile_button() {
         let settings: Settings = toml::from_str("theme = \"dark\"\nshow_popup = false").unwrap();
         assert!(settings.profile_button && !settings.show_popup);
-        assert_eq!(settings.last_mouse, Model::Dm220);
+        assert_eq!(settings.last_mouse, Model::default());
     }
 
     #[test]
     fn the_last_mouse_is_remembered() {
-        let saved = toml::to_string_pretty(&Settings { last_mouse: Model::G502Hero, ..Settings::default() }).unwrap();
-        assert_eq!(toml::from_str::<Settings>(&saved).unwrap().last_mouse, Model::G502Hero);
+        let g502 = Model::by_id("g502-hero").unwrap();
+        let saved = toml::to_string_pretty(&Settings { last_mouse: g502, ..Settings::default() }).unwrap();
+        assert_eq!(toml::from_str::<Settings>(&saved).unwrap().last_mouse, g502);
     }
 }

@@ -1,5 +1,5 @@
-//! Desktop app for the G502 HERO and the DM220: tray icon, global profile hotkeys, a profile editor window and an
-//! on-screen popup when the profile switches.
+//! Desktop app: tray icon, global profile hotkeys, a profile editor window and an on-screen popup
+//! when the profile switches.
 
 // No console window in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -20,6 +20,7 @@ mod state;
 mod tray;
 mod window;
 
+use dm220::model::Model;
 use dm220::profiles::Store;
 use settings::Settings;
 use state::AppState;
@@ -47,6 +48,9 @@ fn load_store() -> Store {
 }
 
 fn main() {
+    for problem in Model::problems() {
+        eprintln!("dm220: mouse file not used: {problem}");
+    }
     let settings = Settings::load();
     let theme = settings.theme;
     tauri::Builder::default()

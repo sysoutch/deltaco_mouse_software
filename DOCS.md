@@ -2,7 +2,7 @@
 
 ## Overview
 
-A Windows tray app and a command-line tool for DPI profiles and hotkeys. It replaces the makers' own software for the wireless Deltaco DM220 and the wired Logitech G502 HERO. If both are plugged in, the G502 is used.
+A Windows tray app and a command-line tool for DPI profiles and hotkeys. It replaces the makers' own software. The wireless Deltaco DM220 and the wired Logitech G502 HERO are built in; more mice can be added with a file. If several are plugged in, a wired one is used.
 
 Stack: Rust (edition 2024), hidapi, Tauri 2 for the tray app, TypeScript and SCSS built with Vite for its UI. `DM220_CONFIG_DIR` moves the profiles and settings out of `%APPDATA%\dm220`.
 
@@ -29,9 +29,15 @@ From Linux, the core library and examples cross-compile with `rustup target add 
 
 ## Systems
 
-### Model layer (`src/mouse.rs`)
+### Mouse models (`mice/*.toml`, `src/model.rs`)
 
-The CLI and the app use `Mouse`, `MouseEvents` and `Model` and never a specific mouse. `Model` holds what differs for the user: name, DPI values, battery, and the settings window's texts. A profile is saved if any model supports its DPI values, and checked against the plugged-in model when it is applied.
+Each model is one file: id, name, USB ids, DPI ranges, button bits, texts for the settings window and the driver to use. The files in `mice/` are built into the program (`BUILT_IN`). Files in `%APPDATA%\dm220\mice` are read once at start and add models, or replace one with the same id. A file that cannot be used is skipped and listed by `dm220 mice`. The README describes the format.
+
+### Drivers (`src/mouse.rs`)
+
+The CLI and the app use `Mouse`, `MouseEvents` and `Model` and never a specific mouse. `Mouse` finds the first plugged-in model and opens it with its driver: `deltaco` (`device.rs`, `protocol.rs`) or `logitech-hidpp` (`g502.rs`, `hidpp.rs`). A new driver is a variant of `Driver` in `model.rs` and an arm in each `match` in `mouse.rs`.
+
+A profile is saved if any model supports its DPI values, and checked against the plugged-in model when it is applied. "Next profile" skips profiles the mouse cannot use. The app opens the mouse through `actions::open_mouse`, which remembers the model (`last_mouse` in `app.toml`); the button listener and hold to aim switch over when it changes.
 
 ### G502 HERO (`src/g502.rs`, `src/hidpp.rs`)
 
@@ -76,7 +82,7 @@ The images in `docs/screenshots` are the built UI (`npm run build`, then `npx vi
 ## Conventions
 
 - The app, the crate, the CLI and the `%APPDATA%\dm220` folder are called DM220. Text about the connected mouse uses its name from `Model`.
-- Keep each mouse's code in its own modules.
+- Keep each driver's code in its own modules, and what only differs in values in the mouse's file.
 
 ## Gotchas
 

@@ -1,14 +1,15 @@
-//! dm220: set DPI stages and switch sensitivity profiles on a Logitech G502 HERO or a Deltaco
-//! Gaming DM220, without the maker's own software.
+//! dm220: set DPI stages and switch sensitivity profiles on a supported mouse, without the
+//! maker's own software.
 
 use anyhow::{Result, anyhow};
 use clap::{Parser, Subcommand};
-use dm220::mouse::{Model, Mouse};
+use dm220::model::Model;
+use dm220::mouse::Mouse;
 use dm220::profiles::{Aim, Profile, Store};
 use dm220::protocol;
 
 #[derive(Parser)]
-#[command(version, about = "DPI profiles for the Logitech G502 HERO and the Deltaco Gaming DM220")]
+#[command(version, about = "DPI profiles for gaming mice (see `dm220 mice`)")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -52,6 +53,8 @@ enum Command {
     },
     /// Print the DPI values each mouse supports.
     Dpis,
+    /// List the supported mice and where to add files for more.
+    Mice,
 }
 
 fn main() {
@@ -150,9 +153,19 @@ fn run(cli: Cli) -> Result<()> {
             println!("Mouse set to {}", stages_text(&dpi));
         }
         Command::Dpis => {
-            for model in Model::ALL {
+            for model in Model::all() {
                 println!("{}: {}", model.name(), model.dpi_text());
             }
+        }
+        Command::Mice => {
+            for model in Model::all() {
+                let usb = model.usb();
+                println!("{:<20} {:04X}:{:04X}  {}", model.name(), usb.vendor, usb.product, model.dpi_text());
+            }
+            for problem in Model::problems() {
+                println!("\nNot used: {problem}");
+            }
+            println!("\nFiles for more mice go in {}", Model::user_dir()?.display());
         }
     }
     Ok(())

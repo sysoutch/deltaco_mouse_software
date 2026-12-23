@@ -1,0 +1,20 @@
+# Deltaco Gaming DM220, wireless. The mouse stores the stages itself and switches them with its
+# DPI button.
+id = "dm220"
+name = "Deltaco DM220"
+driver = "deltaco"
+usb = { vendor = 0x248A, product = 0x5B2F }
+wireless = true
+stage_leds = ["Red", "Green", "Blue", "Magenta", "Yellow"]
+stage_button_text = "The DPI button under the wheel steps through these in order."
+
+# The sensor has a hole: 2500-2900 do not exist.
+[[dpi]]
+min = 200
+max = 2400
+step = 100
+
+[[dpi]]
+min = 3000
+max = 4800
+step = 100

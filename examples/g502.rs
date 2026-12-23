@@ -4,8 +4,9 @@
 //! cargo run --example g502 test       change the DPI for a moment and put it back
 //! cargo run --example g502 buttons    asks you to press buttons and prints what the mouse reports
 //! cargo run --example g502 watch      prints everything the mouse reports for two minutes; the app may run
-use anyhow::{Result, bail};
-use dm220::g502::{G502, Mode, PRODUCT_ID, VENDOR_ID, parse_onboard_dpi};
+use anyhow::{Context, Result, bail};
+use dm220::g502::{G502, Mode, parse_onboard_dpi};
+use dm220::model::{Model, UsbId};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
@@ -36,13 +37,18 @@ fn main() -> Result<()> {
     }
 }
 
+fn g502() -> Result<UsbId> {
+    Model::by_id("g502-hero").map(Model::usb).context("The G502 HERO's file is missing")
+}
+
 fn info() -> Result<()> {
     println!("USB collections:");
+    let usb = g502()?;
     let api = hidapi::HidApi::new()?;
-    for d in api.device_list().filter(|d| d.vendor_id() == VENDOR_ID && d.product_id() == PRODUCT_ID) {
+    for d in api.device_list().filter(|d| d.vendor_id() == usb.vendor && d.product_id() == usb.product) {
         println!("  interface {} usage {:04x}:{:04x}", d.interface_number(), d.usage_page(), d.usage());
     }
-    let mouse = G502::open()?;
+    let mouse = G502::open(g502()?)?;
     println!("DPI range:  {:?}", mouse.dpi_range()?);
     println!("DPI now:    {}", mouse.dpi()?);
     println!("Mode:       {:?}", mouse.mode()?);
@@ -59,7 +65,7 @@ fn info() -> Result<()> {
 
 /// Tries DPI changes in the mouse's current mode, then in the other one.
 fn test() -> Result<()> {
-    let mouse = G502::open()?;
+    let mouse = G502::open(g502()?)?;
     let (mode, dpi) = (mouse.mode()?, mouse.dpi()?);
     println!("Before: {dpi} DPI, {mode:?} mode");
     let other = if mode == Mode::Onboard { Mode::Host } else { Mode::Onboard };
@@ -102,7 +108,7 @@ fn outcome(result: &Result<()>) -> String {
 
 /// Prints raw reports without changing the mode, so it shows what the running app gets.
 fn watch() -> Result<()> {
-    let mouse = G502::open()?;
+    let mouse = G502::open(g502()?)?;
     let mode = mouse.mode()?;
     println!("{mode:?} mode, {} DPI. Listening for {} seconds.", mouse.dpi()?, WATCH_TIME.as_secs());
     // In host mode the app has turned the spy on already.
@@ -125,7 +131,7 @@ fn watch() -> Result<()> {
 
 /// Asks for each button in both modes, and shows what arrives.
 fn buttons() -> Result<()> {
-    let mouse = G502::open()?;
+    let mouse = G502::open(g502()?)?;
     let (mode, stage, dpi) = (mouse.mode()?, mouse.current_stage(), mouse.dpi()?);
     println!("Before: {dpi} DPI, {mode:?} mode, stage {stage:?}");
     println!("If you stop this test early, unplug the mouse and plug it back in.");

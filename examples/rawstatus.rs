@@ -3,7 +3,7 @@
 use dm220::device::Receiver;
 
 fn main() -> anyhow::Result<()> {
-    let mut rx = Receiver::open()?;
+    let mut rx = Receiver::open(dm220::model::Model::default().usb())?;
     let stages: Vec<u32> = std::env::args().skip(1).map(|a| a.parse().unwrap()).collect();
     println!("before: {}", hex(&rx.raw_status()?));
     if !stages.is_empty() {

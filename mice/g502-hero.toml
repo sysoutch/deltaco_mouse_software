@@ -1,0 +1,20 @@
+# Logitech G502 HERO, wired. The app switches the stages when a DPI button is pressed.
+id = "g502-hero"
+name = "Logitech G502 HERO"
+driver = "logitech-hidpp"
+usb = { vendor = 0x046D, product = 0xC08B }
+wireless = false
+stage_button_text = "The two DPI buttons beside the left click step up and down through these."
+profile_button_text = "G9, the rear button behind the scroll wheel, switches to the next profile. Works once a profile is on the mouse."
+
+[[dpi]]
+min = 100
+max = 25600
+step = 50
+
+# Bits in the mouse's button report (`cargo run --example g502 watch` prints them). The wheel-mode
+# button in front of G9 is mechanical and never reported.
+[buttons]
+dpi_up = 0x80
+dpi_down = 0x40
+next_profile = 0x100

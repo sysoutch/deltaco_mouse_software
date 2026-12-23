@@ -1,15 +1,15 @@
-//! Talks to a wired Logitech G502 HERO over HID++ 2.0.
+//! Talks to a wired Logitech mouse with on-board profiles over HID++ 2.0. Made for and tested with
+//! the G502 HERO.
 //!
 //! Nothing here writes the mouse's profile memory: DPI and mode changes are temporary and gone
 //! once the mouse is unplugged.
 
 use crate::hidpp::{self, DpiRange, Params, Reply};
+use crate::model::UsbId;
 use anyhow::{Context, Result, anyhow, bail};
 use hidapi::{HidApi, HidDevice};
 use std::time::{Duration, Instant};
 
-pub const VENDOR_ID: u16 = 0x046D;
-pub const PRODUCT_ID: u16 = 0xC08B;
 /// Windows splits the vendor interface into one collection per report size; usage 2 carries the
 /// 20-byte reports, which are enough for everything used here.
 const USAGE_PAGE: u16 = 0xFF00;
@@ -21,17 +21,7 @@ pub const FEATURE_DPI: u16 = 0x2201;
 pub const FEATURE_PROFILES: u16 = 0x8100;
 /// Reports every button press, whatever the button is set to do.
 pub const FEATURE_BUTTON_SPY: u16 = 0x8110;
-/// DPI values the sensor accepts, as the mouse reports them.
-pub const DPI_MIN: u32 = 100;
-pub const DPI_MAX: u32 = 25600;
-pub const DPI_STEP: u32 = 50;
-/// Bits of the two DPI buttons next to the left click in `Event::Buttons`.
-pub const BUTTON_DPI_UP: u16 = 0x80;
-pub const BUTTON_DPI_DOWN: u16 = 0x40;
-/// Bit of G9, the button behind the wheel. The wheel-mode button between them is mechanical and
-/// never reported.
-pub const BUTTON_G9: u16 = 0x100;
-/// The G502 HERO has one sensor.
+/// These mice have one sensor.
 const SENSOR: u8 = 0;
 
 /// Who decides DPI and buttons.
@@ -93,27 +83,23 @@ pub struct G502 {
 }
 
 impl G502 {
-    pub fn open() -> Result<Self> {
-        Self::find()?.ok_or_else(|| anyhow!("G502 HERO (USB 046D:C08B) not found. Is it plugged in?"))
-    }
-
-    /// Opens the mouse, or returns None if it is not plugged in.
-    pub fn find() -> Result<Option<Self>> {
+    pub fn open(usb: UsbId) -> Result<Self> {
         let api = HidApi::new().context("HID init failed")?;
-        let Some(info) = api.device_list().find(|d| {
-            d.vendor_id() == VENDOR_ID
-                && d.product_id() == PRODUCT_ID
-                && d.usage_page() == USAGE_PAGE
-                && d.usage() == USAGE_LONG
-        }) else {
-            return Ok(None);
-        };
-        let dev = info.open_device(&api).context("Could not open the G502 HERO")?;
+        let info = api
+            .device_list()
+            .find(|d| {
+                d.vendor_id() == usb.vendor
+                    && d.product_id() == usb.product
+                    && d.usage_page() == USAGE_PAGE
+                    && d.usage() == USAGE_LONG
+            })
+            .ok_or_else(|| anyhow!("Logitech mouse (USB {:04X}:{:04X}) not found. Is it plugged in?", usb.vendor, usb.product))?;
+        let dev = info.open_device(&api).context("Could not open the Logitech mouse")?;
         let mut mouse = Self { dev, dpi_index: 0, profiles_index: 0, spy_index: 0 };
         mouse.dpi_index = mouse.feature_index(FEATURE_DPI)?;
         mouse.profiles_index = mouse.feature_index(FEATURE_PROFILES)?;
         mouse.spy_index = mouse.feature_index(FEATURE_BUTTON_SPY)?;
-        Ok(Some(mouse))
+        Ok(mouse)
     }
 
     fn call(&self, feature_index: u8, function: u8, params: &[u8]) -> Result<Params> {

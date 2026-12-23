@@ -1,13 +1,12 @@
 //! Opens the DM220 receiver's vendor HID collection and exchanges feature reports.
 
+use crate::model::UsbId;
 use crate::protocol::{self, REPORT_ID, REPORT_LEN, Status};
 use anyhow::{Context, Result, anyhow};
 use hidapi::{HidApi, HidDevice};
 use std::thread::sleep;
 use std::time::Duration;
 
-const VENDOR_ID: u16 = 0x248A;
-const PRODUCT_ID: u16 = 0x5B2F;
 /// The command channel is the collection on the vendor usage page.
 const VENDOR_USAGE_PAGE: u16 = 0xFF00;
 /// The official app waits ~10 ms between a request and reading its reply.
@@ -25,16 +24,16 @@ pub struct Receiver {
 }
 
 impl Receiver {
-    pub fn open() -> Result<Self> {
+    pub fn open(usb: UsbId) -> Result<Self> {
         let api = HidApi::new().context("HID init failed")?;
         let info = api
             .device_list()
             .find(|d| {
-                d.vendor_id() == VENDOR_ID
-                    && d.product_id() == PRODUCT_ID
+                d.vendor_id() == usb.vendor
+                    && d.product_id() == usb.product
                     && d.usage_page() == VENDOR_USAGE_PAGE
             })
-            .ok_or_else(|| anyhow!("DM220 receiver (USB 248A:5B2F) not found. Is the dongle plugged in?"))?;
+            .ok_or_else(|| anyhow!("DM220 receiver (USB {:04X}:{:04X}) not found. Is the dongle plugged in?", usb.vendor, usb.product))?;
         let dev = info.open_device(&api).context("Could not open the DM220 receiver")?;
         Ok(Self { dev, seq: 0 })
     }
@@ -130,13 +129,13 @@ pub struct StageEvents {
 }
 
 impl StageEvents {
-    pub fn open() -> Result<Self> {
+    pub fn open(usb: UsbId) -> Result<Self> {
         let api = HidApi::new().context("HID init failed")?;
         let info = api
             .device_list()
             .find(|d| {
-                d.vendor_id() == VENDOR_ID
-                    && d.product_id() == PRODUCT_ID
+                d.vendor_id() == usb.vendor
+                    && d.product_id() == usb.product
                     && d.interface_number() == EVENT_INTERFACE
                     && d.usage_page() == EVENT_USAGE_PAGE
                     && d.usage() == EVENT_USAGE
