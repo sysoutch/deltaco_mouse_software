@@ -5,8 +5,8 @@
 use crate::actions;
 use crate::popup::{self, Popup};
 use crate::state::{AppState, profile_color};
-use dm220::model::Model;
-use dm220::mouse::{MouseEvents, StageEvent, step_stage};
+use dpi_switcher::model::Model;
+use dpi_switcher::mouse::{MouseEvents, StageEvent, step_stage};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 

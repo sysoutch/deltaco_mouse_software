@@ -1,9 +1,9 @@
 //! Debug helper: prints the raw status reply a few times, optionally after a DPI write.
 //! cargo run --example rawstatus [dpi...]
-use dm220::device::Receiver;
+use dpi_switcher::device::Receiver;
 
 fn main() -> anyhow::Result<()> {
-    let mut rx = Receiver::open(dm220::model::Model::default().usb())?;
+    let mut rx = Receiver::open(dpi_switcher::model::Model::default().usb())?;
     let stages: Vec<u32> = std::env::args().skip(1).map(|a| a.parse().unwrap()).collect();
     println!("before: {}", hex(&rx.raw_status()?));
     if !stages.is_empty() {

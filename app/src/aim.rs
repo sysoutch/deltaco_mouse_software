@@ -13,8 +13,8 @@
 use crate::actions::{active_profile, open_mouse};
 use crate::state::AppState;
 use anyhow::Result;
-use dm220::mouse::Mouse;
-use dm220::profiles::AimButton;
+use dpi_switcher::mouse::Mouse;
+use dpi_switcher::profiles::AimButton;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::mpsc::{Receiver as Rx, Sender, channel};

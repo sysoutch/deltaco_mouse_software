@@ -3,7 +3,7 @@
 
 use crate::state::AppState;
 use crate::palette;
-use dm220::profiles::Profile;
+use dpi_switcher::profiles::Profile;
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 use std::time::Duration;

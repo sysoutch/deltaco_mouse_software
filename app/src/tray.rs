@@ -9,7 +9,7 @@ use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
-const TRAY_ID: &str = "dm220";
+const TRAY_ID: &str = "dpi-switcher";
 const PROFILE_PREFIX: &str = "profile:";
 const ID_NEXT: &str = "next";
 const ID_OPEN: &str = "open";

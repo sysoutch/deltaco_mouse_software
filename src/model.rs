@@ -2,7 +2,8 @@
 //! model is one TOML file. Those in `mice/` are built in; more can be put in a `mice` folder next
 //! to profiles.toml. How to talk to a mouse is code, so a file names one of the drivers.
 
-use crate::profiles::{Profile, Store};
+use crate::config;
+use crate::profiles::Profile;
 use crate::protocol;
 use anyhow::{Context, Result, anyhow, bail};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -185,9 +186,9 @@ impl Model {
         &MODELS.problems
     }
 
-    /// Where users can put files for more mice: `%APPDATA%\dm220\mice`.
+    /// Where users can put files for more mice: `%APPDATA%\dpi-switcher\mice`.
     pub fn user_dir() -> Result<PathBuf> {
-        Ok(Store::path()?.with_file_name(USER_DIR))
+        Ok(config::dir()?.join(USER_DIR))
     }
 
     pub fn by_id(id: &str) -> Option<Self> {
@@ -332,7 +333,7 @@ mod tests {
 
     #[test]
     fn a_folder_adds_and_replaces_mice() {
-        let dir = std::env::temp_dir().join(format!("dm220-mice-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("dpi-switcher-mice-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("new.toml"), EXAMPLE).unwrap();
         std::fs::write(dir.join("own.toml"), BUILT_IN[0].replace("Deltaco DM220", "My DM220")).unwrap();

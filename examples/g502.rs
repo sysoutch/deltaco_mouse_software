@@ -5,8 +5,8 @@
 //! cargo run --example g502 buttons    asks you to press buttons and prints what the mouse reports
 //! cargo run --example g502 watch      prints everything the mouse reports for two minutes; the app may run
 use anyhow::{Context, Result, bail};
-use dm220::g502::{G502, Mode, parse_onboard_dpi};
-use dm220::model::{Model, UsbId};
+use dpi_switcher::g502::{G502, Mode, parse_onboard_dpi};
+use dpi_switcher::model::{Model, UsbId};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DM220",
-  "version": "0.2.2",
-  "identifier": "ch.sysout.dm220",
+  "productName": "DPI Switcher",
+  "version": "0.3.0",
+  "identifier": "ch.sysout.dpi-switcher",
   "build": {
     "beforeDevCommand": {
       "script": "npm run dev",
@@ -21,7 +21,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "DM220",
+        "title": "DPI Switcher",
         "url": "index.html",
         "width": 1040,
         "height": 700,
@@ -32,7 +32,7 @@
       },
       {
         "label": "popup",
-        "title": "DM220 popup",
+        "title": "DPI Switcher popup",
         "url": "popup.html",
         "width": 420,
         "height": 112,
@@ -60,6 +60,11 @@
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "installer/hooks.nsh"
+      }
+    }
   }
 }

@@ -53,7 +53,7 @@ export function render(root: HTMLElement): void {
       ? snap.profiles.map(itemHtml).join("") + newItem
       : `<div class="list-empty">No profiles yet.</div>`;
   root.innerHTML = `
-    <div class="brand">${LOGO}<div><div class="brand-name">DM220</div><div class="brand-sub">Sensitivity profiles</div></div></div>
+    <div class="brand">${LOGO}<div><div class="brand-name">DPI Switcher</div><div class="brand-sub">Sensitivity profiles</div></div></div>
     <div class="receiver">${receiverHtml(snap.receiver)}</div>
     <div class="list-head"><span>Profiles</span>
       <button class="btn btn-ghost icon-btn" data-action="new" title="New profile">${icon("plus")}</button></div>

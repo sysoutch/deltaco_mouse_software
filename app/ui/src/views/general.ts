@@ -71,7 +71,7 @@ export function render(root: HTMLElement): void {
         <div class="row">
           <div class="row-text"><div class="row-title">Profiles file</div>
             <div class="path" title="${escapeHtml(s.profiles_path)}">${escapeHtml(s.profiles_path)}</div>
-            <div class="row-desc">Shared with the <code>dm220</code> command line tool. Edits there show up here.</div></div>
+            <div class="row-desc">Shared with the <code>dpi-switcher</code> command line tool. Edits there show up here.</div></div>
           <button class="btn btn-outline" data-action="open-file">${icon("folder", "icon-sm")}Show file</button>
         </div>
       </section>

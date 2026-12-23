@@ -55,15 +55,15 @@ jobs:
         run: cargo tauri build
 
       - name: Build the command line tool
-        run: cargo build --release --locked -p dm220
+        run: cargo build --release --locked -p dpi-switcher
 
       - name: Attach the files to this run
         uses: actions/upload-artifact@v4
         with:
-          name: dm220-windows
+          name: dpi-switcher-windows
           path: |
             target/release/bundle/nsis/*-setup.exe
-            target/release/dm220.exe
+            target/release/dpi-switcher.exe
 
       - name: Publish the release
         if: env.TAG != ''
@@ -73,13 +73,13 @@ jobs:
         run: |
           $installer = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           $notes = @"
-          **DM220_*_x64-setup.exe**: tray app with profile hotkeys (installs per user, no admin needed).
-          **dm220.exe**: command line tool.
+          **Installer (`*_x64-setup.exe`)**: tray app with profile hotkeys (installs per user, no admin needed). Replaces the old DM220 app and keeps its profiles.
+          **dpi-switcher.exe**: command line tool.
 
           Close G HUB or Deltaco's own app before using either.
           "@
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:TAG --title "DM220 $env:TAG" --notes $notes
+            gh release create $env:TAG --title "DPI Switcher $env:TAG" --notes $notes
           }
-          gh release upload $env:TAG $installer.FullName target/release/dm220.exe --clobber
+          gh release upload $env:TAG $installer.FullName target/release/dpi-switcher.exe --clobber

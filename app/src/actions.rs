@@ -5,8 +5,8 @@ use crate::popup::{self, Popup};
 use crate::state::{AppState, ReceiverInfo, Snapshot, profile_color};
 use crate::{hotkeys, tray};
 use anyhow::{Result, anyhow};
-use dm220::mouse::{Mouse, MouseStatus};
-use dm220::profiles::{Profile, Store};
+use dpi_switcher::mouse::{Mouse, MouseStatus};
+use dpi_switcher::profiles::{Profile, Store};
 use std::sync::OnceLock;
 use std::sync::mpsc::{Sender, channel};
 use std::time::Instant;
@@ -51,7 +51,7 @@ pub fn open_mouse(state: &AppState) -> Result<Mouse> {
         settings.last_mouse = model;
         // Only a convenience for the next start; the mouse works without it.
         if let Err(e) = settings.save() {
-            eprintln!("dm220: {e:#}");
+            eprintln!("dpi-switcher: {e:#}");
         }
     }
     Ok(mouse)
@@ -225,7 +225,7 @@ pub fn start_worker(app: &AppHandle) {
     std::thread::spawn(move || {
         for job in rx {
             if let Err(e) = job(&app) {
-                eprintln!("dm220: {e:#}");
+                eprintln!("dpi-switcher: {e:#}");
             }
         }
     });

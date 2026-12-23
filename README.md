@@ -1,4 +1,4 @@
-# dm220
+# DPI Switcher
 
 DPI profiles for gaming mice, as a replacement for the makers' own apps: a tray app with global hotkeys, and a
 command-line tool. Both share one profiles file. Windows only.
@@ -22,9 +22,11 @@ The popup when a profile is switched (bottom of the screen, also over games):
 
 ## Download
 
-Get `DM220_*_x64-setup.exe` (tray app) or `dm220.exe` (command line) from the
+Get the installer `DPI.Switcher_*_x64-setup.exe` (tray app) or `dpi-switcher.exe` (command line) from the
 [latest release](https://github.com/sysoutch/deltaco_mouse_software/releases/latest).
 Close Deltaco's own app or G HUB first: they talk to the mouse too.
+
+The app was called DM220 up to version 0.2. The installer replaces that version and keeps your profiles and settings.
 
 ## Tray app (`app/`, Tauri 2)
 
@@ -36,7 +38,7 @@ Close Deltaco's own app or G HUB first: they talk to the mouse too.
   its stage when you press the mouse's DPI button. The editor marks the stage the mouse is on.
 - **Hold to aim** (per profile): while you hold the right mouse button (or a side button) the mouse runs at
   a separate aim DPI, and goes back to the stage it was on when you let go. The click still reaches the game.
-  CLI: `dm220 aim <profile> <dpi|off> [right|back|forward]`; the tray app does the switching.
+  CLI: `dpi-switcher aim <profile> <dpi|off> [right|back|forward]`; the tray app does the switching.
 - Editor: name, 1-5 stages with sliders or typed DPI (snaps to valid values), hotkey recorder with conflict
   checks, duplicate, delete, `Ctrl+S`. General: next hotkey, popup on/off + preview, start with Windows,
   System/Dark/Light theme, mouse status.
@@ -49,7 +51,7 @@ runs the UI build itself (`npm run build`: typecheck, then Vite into `app/ui/dis
 
 ```powershell
 cd app\ui; npm ci; cd ..  # once: UI packages
-cargo tauri build          # installer: target\release\bundle\nsis\DM220_*_x64-setup.exe
+cargo tauri build          # installer: target\release\bundle\nsis\DPI Switcher_*_x64-setup.exe
 cargo tauri dev            # run from source with UI hot reload (Vite on port 1420)
 ```
 
@@ -57,7 +59,7 @@ UI layout: `src/main.ts` (settings window) and `src/popup.ts` (switch popup), vi
 types for the Rust snapshot in `src/types.ts`. Styles: `styles/app.scss` and `styles/popup.scss` pull in the
 partials; colours, sizes and themes are SCSS maps in `styles/_tokens.scss`, emitted as CSS variables.
 
-App settings live next to the profiles in `%APPDATA%\dm220\app.toml`. Set `DM220_CONFIG_DIR` to keep both
+App settings live next to the profiles in `%APPDATA%\dpi-switcher\app.toml`. Set `DPI_SWITCHER_CONFIG_DIR` to keep both
 somewhere else (a portable setup, or a separate set of profiles; the screenshots use one).
 
 ### Find my DPI
@@ -73,11 +75,11 @@ turn all the way around. After that, only the DPI changes and the game's setting
 ### Releases
 
 Push a tag `v<version>` (matching `version` in `app/tauri.conf.json`) and the `Release` workflow builds the
-installer and `dm220.exe` on GitHub and publishes them as a release:
+installer and `dpi-switcher.exe` on GitHub and publishes them as a release:
 
 ```powershell
-git tag v0.2.2
-git push origin v0.2.2
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 ## Command line
@@ -89,19 +91,19 @@ cargo install --path .
 ## Use
 
 ```powershell
-dm220 status                          # firmware, battery, active profile
-dm220 list                            # saved profiles (* = active)
-dm220 save aim 400 800 1200 --apply   # save a profile (1-5 stages) and write it
-dm220 apply factory                   # write a saved profile
-dm220 next                            # cycle to the next profile (bind it to a hotkey)
-dm220 set 800 1600 3200               # write stages without saving
-dm220 delete aim
-dm220 dpis                            # the DPI values each mouse supports
-dm220 mice                            # supported mice, and where to add files for more
+dpi-switcher status                          # firmware, battery, active profile
+dpi-switcher list                            # saved profiles (* = active)
+dpi-switcher save aim 400 800 1200 --apply   # save a profile (1-5 stages) and write it
+dpi-switcher apply factory                   # write a saved profile
+dpi-switcher next                            # cycle to the next profile (bind it to a hotkey)
+dpi-switcher set 800 1600 3200               # write stages without saving
+dpi-switcher delete aim
+dpi-switcher dpis                            # the DPI values each mouse supports
+dpi-switcher mice                            # supported mice, and where to add files for more
 ```
 
 Stages are in DPI-button order. With fewer than 5 values, the remaining stages are switched off.
-Profiles live in `%APPDATA%\dm220\profiles.toml` and can be edited by hand (`hotkey = "Ctrl+Alt+3"` per
+Profiles live in `%APPDATA%\dpi-switcher\profiles.toml` and can be edited by hand (`hotkey = "Ctrl+Alt+3"` per
 profile, `next_hotkey` at the top; an empty string means no hotkey). `color` is the app's colour slot.
 
 All mice share the same profiles. "Next profile" skips those with a DPI the plugged-in mouse does not have.
@@ -109,7 +111,7 @@ All mice share the same profiles. "Next profile" skips those with a DPI the plug
 ## Adding a mouse
 
 Every mouse is one TOML file. The built-in ones are in [`mice`](mice). To add one without building the app, put its file
-in `%APPDATA%\dm220\mice` and restart the app; `dm220 mice` lists what was found and says what is wrong with a file that
+in `%APPDATA%\dpi-switcher\mice` and restart the app; `dpi-switcher mice` lists what was found and says what is wrong with a file that
 could not be used. A file with the `id` of a built-in mouse replaces it.
 
 ```toml
@@ -163,10 +165,10 @@ All commands are 33-byte feature reports on the vendor collection (usage page `0
   `level` = current stage << 4 | stage count (`0x35` = stage 3 of 5); the status reply has the same byte at index 16.
   `mask` bit n enables stage n (`0x1F` = all 5). Each stage code: `dpi/100 - 1` up to 2400, `dpi/100 - 6` from 3000. The high byte is always 0 in the app.
   **The mouse loads a stage's DPI only when its current stage changes.** Writing a new table while staying on the
-  same stage changes nothing until the DPI button is pressed. `dm220` writes twice: once on stage 2, then the real
+  same stage changes nothing until the DPI button is pressed. `dpi-switcher` writes twice: once on stage 2, then the real
   table on stage 1, so the new value is in effect at once.
 
-The mouse does not report its stored stages, so `dm220` remembers the last applied profile itself.
+The mouse does not report its stored stages, so `dpi-switcher` remembers the last applied profile itself.
 
 ## tools/hidspy
 

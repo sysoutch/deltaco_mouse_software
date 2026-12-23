@@ -3,7 +3,7 @@
 use crate::state::{AppState, Snapshot};
 use crate::settings::Theme;
 use crate::{actions, finder, hotkeys, palette, raw_mouse, window};
-use dm220::profiles::{Aim, Profile};
+use dpi_switcher::profiles::{Aim, Profile};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
@@ -154,7 +154,7 @@ pub async fn refresh_receiver(app: AppHandle) -> CmdResult {
 
 #[tauri::command]
 pub fn open_profiles_file(app: AppHandle) -> Result<(), String> {
-    let path = dm220::profiles::Store::path().map_err(err)?;
+    let path = dpi_switcher::profiles::Store::path().map_err(err)?;
     let folder = path.parent().map(|p| p.to_path_buf()).unwrap_or(path.clone());
     app.opener().reveal_item_in_dir(&path).or_else(|_| app.opener().open_path(folder.display().to_string(), None::<&str>)).map_err(err)
 }

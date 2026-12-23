@@ -2,9 +2,9 @@
 
 use crate::palette;
 use crate::settings::Settings;
-use dm220::model::Model;
-use dm220::profiles::{Aim, Store};
-use dm220::protocol;
+use dpi_switcher::model::Model;
+use dpi_switcher::profiles::{Aim, Store};
+use dpi_switcher::protocol;
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Mutex;

@@ -1,10 +1,10 @@
 //! Debug helper: polls the receiver status for 30 s and prints every byte that changes.
 //! Run it and press the mouse's DPI button a few times.
-use dm220::device::Receiver;
+use dpi_switcher::device::Receiver;
 use std::time::{Duration, Instant};
 
 fn main() -> anyhow::Result<()> {
-    let mut rx = Receiver::open(dm220::model::Model::default().usb())?;
+    let mut rx = Receiver::open(dpi_switcher::model::Model::default().usb())?;
     let mut last: Option<Vec<u8>> = None;
     let start = Instant::now();
     println!("Watching for 30 s. Press the DPI button a few times, a second or two apart.");

@@ -20,8 +20,8 @@ mod state;
 mod tray;
 mod window;
 
-use dm220::model::Model;
-use dm220::profiles::Store;
+use dpi_switcher::model::Model;
+use dpi_switcher::profiles::Store;
 use settings::Settings;
 use state::AppState;
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -41,7 +41,7 @@ fn load_store() -> Store {
         }
         // Never overwrite a file we could not read; the watcher picks it up once it is fixed.
         Err(e) => {
-            eprintln!("dm220: {e:#}");
+            eprintln!("dpi-switcher: {e:#}");
             Store::default()
         }
     }
@@ -49,7 +49,7 @@ fn load_store() -> Store {
 
 fn main() {
     for problem in Model::problems() {
-        eprintln!("dm220: mouse file not used: {problem}");
+        eprintln!("dpi-switcher: mouse file not used: {problem}");
     }
     let settings = Settings::load();
     let theme = settings.theme;

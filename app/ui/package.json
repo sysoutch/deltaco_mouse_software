@@ -1,8 +1,8 @@
 {
-  "name": "dm220-ui",
+  "name": "dpi-switcher-ui",
   "private": true,
   "type": "module",
-  "description": "Settings window and popup of the DM220 tray app (TypeScript + SCSS, built with Vite).",
+  "description": "Settings window and popup of the DPI Switcher tray app (TypeScript + SCSS, built with Vite).",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

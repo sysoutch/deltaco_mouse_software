@@ -1,15 +1,15 @@
-//! dm220: set DPI stages and switch sensitivity profiles on a supported mouse, without the
+//! dpi-switcher: set DPI stages and switch sensitivity profiles on a supported mouse, without the
 //! maker's own software.
 
 use anyhow::{Result, anyhow};
 use clap::{Parser, Subcommand};
-use dm220::model::Model;
-use dm220::mouse::Mouse;
-use dm220::profiles::{Aim, Profile, Store};
-use dm220::protocol;
+use dpi_switcher::model::Model;
+use dpi_switcher::mouse::Mouse;
+use dpi_switcher::profiles::{Aim, Profile, Store};
+use dpi_switcher::protocol;
 
 #[derive(Parser)]
-#[command(version, about = "DPI profiles for gaming mice (see `dm220 mice`)")]
+#[command(version, about = "DPI profiles for gaming mice (see `dpi-switcher mice`)")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -100,7 +100,7 @@ fn run(cli: Cli) -> Result<()> {
         Command::Next => {
             let mut store = Store::load()?;
             if store.profiles.is_empty() {
-                return Err(anyhow!("No profiles saved yet. Use `dm220 save`."));
+                return Err(anyhow!("No profiles saved yet. Use `dpi-switcher save`."));
             }
             let model = Mouse::open()?.model();
             let next = store.next_name(model).ok_or_else(|| anyhow!("No profile fits the {}.", model.name()))?;

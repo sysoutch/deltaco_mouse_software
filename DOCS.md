@@ -1,10 +1,10 @@
-# DM220 and G502 HERO mouse software
+# DPI Switcher
 
 ## Overview
 
 A Windows tray app and a command-line tool for DPI profiles and hotkeys. It replaces the makers' own software. The wireless Deltaco DM220 and the wired Logitech G502 HERO are built in; more mice can be added with a file. If several are plugged in, a wired one is used.
 
-Stack: Rust (edition 2024), hidapi, Tauri 2 for the tray app, TypeScript and SCSS built with Vite for its UI. `DM220_CONFIG_DIR` moves the profiles and settings out of `%APPDATA%\dm220`.
+Stack: Rust (edition 2024), hidapi, Tauri 2 for the tray app, TypeScript and SCSS built with Vite for its UI. `DPI_SWITCHER_CONFIG_DIR` moves the profiles and settings out of `%APPDATA%\dpi-switcher`.
 
 ## How to run
 
@@ -23,7 +23,7 @@ cargo tauri build                    # build the installer
 
 To build the installer on GitHub without publishing it, run the Release workflow by hand with no tag; the installer is attached to the run. Pushing a tag `v<version>` publishes a release. The version is in `app/tauri.conf.json` and `app/Cargo.toml`.
 
-Without the Tauri CLI, `npm run build` in `app\ui` and then `cargo build -p dm220-app --features tauri/custom-protocol` gives a working `dm220-app.exe`.
+Without the Tauri CLI, `npm run build` in `app\ui` and then `cargo build -p dpi-switcher-app --features tauri/custom-protocol` gives a working `dpi-switcher-app.exe`.
 
 From Linux, the core library and examples cross-compile with `rustup target add x86_64-pc-windows-gnu`, the `gcc-mingw-w64-x86-64` package and `cargo build --example g502 --target x86_64-pc-windows-gnu`.
 
@@ -31,7 +31,7 @@ From Linux, the core library and examples cross-compile with `rustup target add 
 
 ### Mouse models (`mice/*.toml`, `src/model.rs`)
 
-Each model is one file: id, name, USB ids, DPI ranges, button bits, texts for the settings window and the driver to use. The files in `mice/` are built into the program (`BUILT_IN`). Files in `%APPDATA%\dm220\mice` are read once at start and add models, or replace one with the same id. A file that cannot be used is skipped and listed by `dm220 mice`. The README describes the format.
+Each model is one file: id, name, USB ids, DPI ranges, button bits, texts for the settings window and the driver to use. The files in `mice/` are built into the program (`BUILT_IN`). Files in `%APPDATA%\dpi-switcher\mice` are read once at start and add models, or replace one with the same id. A file that cannot be used is skipped and listed by `dpi-switcher mice`. The README describes the format.
 
 ### Drivers (`src/mouse.rs`)
 
@@ -81,7 +81,8 @@ The images in `docs/screenshots` are the built UI (`npm run build`, then `npx vi
 
 ## Conventions
 
-- The app, the crate, the CLI and the `%APPDATA%\dm220` folder are called DM220. Text about the connected mouse uses its name from `Model`.
+- The app is called DPI Switcher; its crate, CLI and `%APPDATA%` folder `dpi-switcher`. "DM220" only means the mouse. Text about the connected mouse uses its name from `Model`.
+- Up to 0.2 the app was called DM220. `src/config.rs` copies the old `%APPDATA%\dm220` folder once, and `app/installer/hooks.nsh` removes the old app and takes over "Start with Windows".
 - Keep each driver's code in its own modules, and what only differs in values in the mouse's file.
 
 ## Gotchas

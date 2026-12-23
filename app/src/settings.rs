@@ -1,7 +1,7 @@
 //! Settings that only the desktop app uses, kept apart from the shared profiles file.
 
 use anyhow::{Context, Result};
-use dm220::model::Model;
+use dpi_switcher::model::Model;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -43,7 +43,7 @@ impl Default for Settings {
 
 impl Settings {
     fn path() -> Result<PathBuf> {
-        let profiles = dm220::profiles::Store::path()?;
+        let profiles = dpi_switcher::profiles::Store::path()?;
         Ok(profiles.with_file_name(FILE_NAME))
     }
 
