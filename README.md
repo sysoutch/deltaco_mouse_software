@@ -23,7 +23,7 @@ The popup when a profile is switched (bottom of the screen, also over games):
 ## Download
 
 Get the installer `DPI.Switcher_*_x64-setup.exe` (tray app) or `dpi-switcher.exe` (command line) from the
-[latest release](https://github.com/sysoutch/deltaco_mouse_software/releases/latest).
+[latest release](https://github.com/sysoutch/dpi-switcher/releases/latest).
 Close Deltaco's own app or G HUB first: they talk to the mouse too.
 
 The app was called DM220 up to version 0.2. The installer replaces that version and keeps your profiles and settings.
