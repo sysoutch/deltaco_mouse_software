@@ -57,9 +57,9 @@ impl AppState {
     pub fn new(store: Store, settings: Settings) -> Self {
         Self {
             store: Mutex::new(store),
+            model: Mutex::new(settings.last_mouse),
             settings: Mutex::new(settings),
             receiver: Mutex::new(ReceiverInfo::default()),
-            model: Mutex::new(Model::G502Hero),
             device_lock: Mutex::new(()),
             hotkeys: Mutex::new(HashMap::new()),
             hotkey_errors: Mutex::new(BTreeMap::new()),

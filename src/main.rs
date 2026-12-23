@@ -96,7 +96,11 @@ fn run(cli: Cli) -> Result<()> {
         }
         Command::Next => {
             let mut store = Store::load()?;
-            let next = store.next_name().ok_or_else(|| anyhow!("No profiles saved yet. Use `dm220 save`."))?;
+            if store.profiles.is_empty() {
+                return Err(anyhow!("No profiles saved yet. Use `dm220 save`."));
+            }
+            let model = Mouse::open()?.model();
+            let next = store.next_name(model).ok_or_else(|| anyhow!("No profile fits the {}.", model.name()))?;
             apply(&mut store, &next)?;
         }
         Command::Save { name, dpi, apply: write_now } => {

@@ -6,10 +6,13 @@ use crate::g502::{self, Event, G502, Mode};
 use crate::profiles::Profile;
 use crate::protocol;
 use anyhow::{Result, anyhow};
+use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Model {
+    #[default]
     Dm220,
     G502Hero,
 }
@@ -235,6 +238,13 @@ impl MouseEvents {
         match G502::find()? {
             Some(mouse) => Ok(Self::G502Hero { mouse, held: 0 }),
             None => StageEvents::open().map(Self::Dm220),
+        }
+    }
+
+    pub fn model(&self) -> Model {
+        match self {
+            Self::Dm220(_) => Model::Dm220,
+            Self::G502Hero { .. } => Model::G502Hero,
         }
     }
 

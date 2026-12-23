@@ -1,6 +1,7 @@
 //! Settings that only the desktop app uses, kept apart from the shared profiles file.
 
 use anyhow::{Context, Result};
+use dm220::mouse::Model;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -25,6 +26,9 @@ pub struct Settings {
     /// The mouse's profile button switches to the next profile.
     #[serde(default = "yes")]
     pub profile_button: bool,
+    /// The mouse used last, so the editor offers its DPI values while no mouse is plugged in.
+    #[serde(default)]
+    pub last_mouse: Model,
 }
 
 fn yes() -> bool {
@@ -33,7 +37,7 @@ fn yes() -> bool {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { theme: Theme::System, show_popup: true, profile_button: true }
+        Self { theme: Theme::System, show_popup: true, profile_button: true, last_mouse: Model::default() }
     }
 }
 
@@ -68,5 +72,12 @@ mod tests {
     fn older_settings_files_get_the_profile_button() {
         let settings: Settings = toml::from_str("theme = \"dark\"\nshow_popup = false").unwrap();
         assert!(settings.profile_button && !settings.show_popup);
+        assert_eq!(settings.last_mouse, Model::Dm220);
+    }
+
+    #[test]
+    fn the_last_mouse_is_remembered() {
+        let saved = toml::to_string_pretty(&Settings { last_mouse: Model::G502Hero, ..Settings::default() }).unwrap();
+        assert_eq!(toml::from_str::<Settings>(&saved).unwrap().last_mouse, Model::G502Hero);
     }
 }

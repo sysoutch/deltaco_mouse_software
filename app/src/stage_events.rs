@@ -5,7 +5,7 @@
 use crate::actions;
 use crate::popup::{self, Popup};
 use crate::state::{AppState, profile_color};
-use dm220::mouse::{Mouse, MouseEvents, StageEvent, step_stage};
+use dm220::mouse::{Model, MouseEvents, StageEvent, step_stage};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 
@@ -27,7 +27,10 @@ pub fn start(app: &AppHandle) {
                 if actions::refresh_receiver(&app) {
                     actions::notify_changed(&app);
                 }
-                while let Ok(next) = events.next(READ_TIMEOUT) {
+                // Ends when another mouse takes over too, to listen to that one instead.
+                while events.model() == model_in_use(&app)
+                    && let Ok(next) = events.next(READ_TIMEOUT)
+                {
                     match next {
                         Some(StageEvent::Switched(stage)) => on_stage(&app, stage),
                         Some(StageEvent::Step(step)) => on_step(&app, step),
@@ -39,6 +42,10 @@ pub fn start(app: &AppHandle) {
             std::thread::sleep(REOPEN_DELAY);
         }
     });
+}
+
+fn model_in_use(app: &AppHandle) -> Model {
+    *app.state::<AppState>().model.lock().unwrap()
 }
 
 fn open(app: &AppHandle) -> anyhow::Result<MouseEvents> {
@@ -58,7 +65,7 @@ fn on_step(app: &AppHandle, step: i8) {
     let stage = step_stage(current, step, profile.stages.len());
     let written = {
         let _device = state.device_lock.lock().unwrap();
-        Mouse::open().and_then(|mut m| m.set_dpi_stages(&profile.stages, stage))
+        actions::open_mouse(&state).and_then(|mut m| m.set_dpi_stages(&profile.stages, stage))
     };
     if let Ok(stage) = written {
         show_stage(app, stage as u8);

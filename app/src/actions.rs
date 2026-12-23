@@ -9,6 +9,7 @@ use dm220::mouse::{Model, Mouse, MouseStatus};
 use dm220::profiles::{Profile, Store};
 use std::sync::OnceLock;
 use std::sync::mpsc::{Sender, channel};
+use std::time::Instant;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
 
@@ -39,6 +40,23 @@ pub fn profiles_mtime() -> Option<std::time::SystemTime> {
     Store::path().ok().and_then(|p| std::fs::metadata(p).ok()).and_then(|m| m.modified().ok())
 }
 
+/// Opens the mouse and remembers which model it is, so everything else follows when another one
+/// is plugged in. Use this instead of `Mouse::open`, with `device_lock` held.
+pub fn open_mouse(state: &AppState) -> Result<Mouse> {
+    let mouse = Mouse::open()?;
+    let model = mouse.model();
+    *state.model.lock().unwrap() = model;
+    let mut settings = state.settings.lock().unwrap();
+    if settings.last_mouse != model {
+        settings.last_mouse = model;
+        // Only a convenience for the next start; the mouse works without it.
+        if let Err(e) = settings.save() {
+            eprintln!("dm220: {e:#}");
+        }
+    }
+    Ok(mouse)
+}
+
 /// Writes a saved profile to the mouse, marks it active and shows the popup.
 pub fn apply_profile(app: &AppHandle, name: &str) -> Result<()> {
     let state = app.state::<AppState>();
@@ -46,7 +64,7 @@ pub fn apply_profile(app: &AppHandle, name: &str) -> Result<()> {
     let result = {
         let _device = state.device_lock.lock().unwrap();
         let known = *state.current_stage.lock().unwrap();
-        Mouse::open().and_then(|mut m| {
+        open_mouse(&state).and_then(|mut m| {
             m.model().check(&profile)?;
             // Stay on the stage the mouse is on: the one we tracked, else what the mouse reports.
             let stage = known.map(usize::from).or_else(|| m.status().ok().and_then(|s| s.stage).map(usize::from));
@@ -81,8 +99,17 @@ pub fn apply_profile(app: &AppHandle, name: &str) -> Result<()> {
 }
 
 pub fn apply_next(app: &AppHandle) -> Result<()> {
-    let next = app.state::<AppState>().store.lock().unwrap().next_name();
-    let name = next.ok_or_else(|| anyhow!("No profiles yet."))?;
+    let state = app.state::<AppState>();
+    let model = *state.model.lock().unwrap();
+    let store = state.store.lock().unwrap().clone();
+    if store.profiles.is_empty() {
+        return Err(anyhow!("No profiles yet."));
+    }
+    let Some(name) = store.next_name(model) else {
+        let reason = format!("No profile fits the {}.", model.name());
+        popup::show(app, Popup::error("Could not switch profile", &reason));
+        return Err(anyhow!(reason));
+    };
     apply_profile(app, &name)
 }
 
@@ -95,21 +122,21 @@ fn set_receiver(app: &AppHandle, change: impl FnOnce(&mut ReceiverInfo)) {
 /// user sees changed.
 pub fn refresh_receiver(app: &AppHandle) -> bool {
     let state = app.state::<AppState>();
+    let old_model = *state.model.lock().unwrap();
     let info = {
         let _device = state.device_lock.lock().unwrap();
-        match Mouse::open().and_then(|mut m| read_mouse(&state, &mut m)) {
+        match open_mouse(&state).and_then(|mut m| read_mouse(&state, &mut m)) {
             Ok(s) => ReceiverInfo { connected: true, battery: s.battery_percent, firmware: s.firmware, error: None },
             Err(e) => ReceiverInfo { error: Some(format!("{e:#}")), ..ReceiverInfo::default() },
         }
     };
     let mut current = state.receiver.lock().unwrap();
-    let changed = *current != info;
+    let changed = *current != info || *state.model.lock().unwrap() != old_model;
     *current = info;
     changed
 }
 
 fn read_mouse(state: &AppState, mouse: &mut Mouse) -> Result<MouseStatus> {
-    *state.model.lock().unwrap() = mouse.model();
     if mouse.needs_take_over()? {
         restore_profile(state, mouse)?;
     }
@@ -123,7 +150,11 @@ fn restore_profile(state: &AppState, mouse: &mut Mouse) -> Result<()> {
     };
     let known = *state.current_stage.lock().unwrap();
     mouse.take_over()?;
+    // The DM220 reports this switch like a press of its DPI button. Marked before and after the
+    // write, as a report can arrive while it is still going on.
+    *state.last_own_switch.lock().unwrap() = Some(Instant::now());
     let stage = mouse.set_dpi_stages(&profile.stages, known.map_or(1, usize::from))?;
+    *state.last_own_switch.lock().unwrap() = Some(Instant::now());
     *state.current_stage.lock().unwrap() = Some(stage as u8);
     Ok(())
 }
@@ -137,7 +168,7 @@ pub fn active_profile(state: &AppState) -> Option<Profile> {
 pub fn release_mouse(app: &AppHandle) -> Result<()> {
     let state = app.state::<AppState>();
     let _device = state.device_lock.lock().unwrap();
-    Mouse::open()?.release()
+    open_mouse(&state)?.release()
 }
 
 /// After the DPI finder tried values on the mouse: back to the active profile, or to the mouse's
@@ -148,7 +179,7 @@ pub fn undo_temporary_dpi(app: &AppHandle) -> Result<()> {
         return release_mouse(app);
     }
     let _device = state.device_lock.lock().unwrap();
-    restore_profile(&state, &mut Mouse::open()?)
+    restore_profile(&state, &mut open_mouse(&state)?)
 }
 
 /// Re-reads profiles.toml after an outside edit (CLI, text editor).
@@ -176,7 +207,7 @@ pub fn reload_store(app: &AppHandle) -> Result<()> {
 fn sync_stage(app: &AppHandle) -> Result<()> {
     let state = app.state::<AppState>();
     let _device = state.device_lock.lock().unwrap();
-    let mut mouse = Mouse::open()?;
+    let mut mouse = open_mouse(&state)?;
     if mouse.model() == Model::G502Hero {
         restore_profile(&state, &mut mouse)?;
     }

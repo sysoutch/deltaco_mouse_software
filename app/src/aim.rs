@@ -10,7 +10,7 @@
 //! one the mouse is on and selects it; release writes the real table back on the original stage.
 //! The G502 HERO is simply given the new DPI.
 
-use crate::actions::active_profile;
+use crate::actions::{active_profile, open_mouse};
 use crate::state::AppState;
 use anyhow::Result;
 use dm220::mouse::Mouse;
@@ -97,7 +97,12 @@ fn run_worker(app: &AppHandle, rx: &Rx<bool>) {
         let result = {
             let _lock = state.device_lock.lock().unwrap();
             *state.last_own_switch.lock().unwrap() = Some(Instant::now());
-            with_mouse(&mut device, |mouse| match aim_dpi {
+            // Another mouse took over: aim with that one. A release still goes to the mouse that
+            // was aiming.
+            if pressed && device.as_ref().is_some_and(|m| m.model() != *state.model.lock().unwrap()) {
+                device = None;
+            }
+            with_mouse(&state, &mut device, |mouse| match aim_dpi {
                 Some(dpi) => mouse.start_aim(stages, home, dpi),
                 None => mouse.end_aim(stages, home.min(stages.len())),
             })
@@ -112,9 +117,9 @@ fn run_worker(app: &AppHandle, rx: &Rx<bool>) {
 }
 
 /// Runs `action` on the open mouse, opening it first if needed.
-fn with_mouse(device: &mut Option<Mouse>, action: impl FnOnce(&mut Mouse) -> Result<()>) -> Result<()> {
+fn with_mouse(state: &AppState, device: &mut Option<Mouse>, action: impl FnOnce(&mut Mouse) -> Result<()>) -> Result<()> {
     if device.is_none() {
-        *device = Some(Mouse::open()?);
+        *device = Some(open_mouse(state)?);
     }
     action(device.as_mut().expect("opened above"))
 }

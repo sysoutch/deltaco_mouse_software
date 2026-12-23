@@ -295,11 +295,14 @@ impl Store {
         Ok(())
     }
 
-    /// The profile after the active one, alphabetically, wrapping around.
-    pub fn next_name(&self) -> Option<String> {
+    /// The profile after the active one, alphabetically, wrapping around. Skips profiles `model`
+    /// cannot use: one that is always refused would never become active, so stepping would end there.
+    pub fn next_name(&self, model: Model) -> Option<String> {
         let names = self.names_sorted();
         let current = self.active.as_ref().and_then(|a| names.iter().position(|n| n == a));
-        names.get(current.map_or(0, |i| (i + 1) % names.len())).cloned()
+        let first = current.map_or(0, |i| i + 1);
+        let in_order = names.iter().cycle().skip(first).take(names.len());
+        in_order.into_iter().find(|name| model.check(&self.profiles[*name]).is_ok()).cloned()
     }
 }
 
@@ -368,9 +371,28 @@ mod tests {
     #[test]
     fn next_wraps_around() {
         let mut s = Store::with_defaults();
-        assert_eq!(s.next_name().as_deref(), Some("factory"));
+        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("factory"));
         s.active = Some("original".into());
-        assert_eq!(s.next_name().as_deref(), Some("factory"));
+        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("factory"));
+    }
+
+    #[test]
+    fn next_skips_profiles_the_mouse_cannot_use() {
+        let mut s = Store { profiles: BTreeMap::new(), ..Store::with_defaults() };
+        assert_eq!(s.next_name(Model::Dm220), None);
+        s.upsert(None, "a", Profile::new(vec![800])).unwrap();
+        s.upsert(None, "b", Profile::new(vec![150])).unwrap();
+        s.upsert(None, "c", Profile::new(vec![1600])).unwrap();
+        s.active = Some("a".into());
+        assert_eq!(s.next_name(Model::G502Hero).as_deref(), Some("b"));
+        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("c"));
+        // The active profile itself may be the one the mouse cannot use.
+        s.active = Some("b".into());
+        assert_eq!(s.next_name(Model::Dm220).as_deref(), Some("c"));
+        // Nothing fits.
+        s.remove("a").unwrap();
+        s.remove("c").unwrap();
+        assert_eq!(s.next_name(Model::Dm220), None);
     }
 
     #[test]
