@@ -73,7 +73,7 @@ jobs:
         run: |
           $installer = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           $notes = @"
-          **Installer (`*_x64-setup.exe`)**: tray app with profile hotkeys (installs per user, no admin needed). Replaces the old DM220 app and keeps its profiles.
+          **DPI.Switcher_\*_x64-setup.exe**: tray app with profile hotkeys (installs per user, no admin needed). Replaces the old DM220 app and keeps its profiles.
           **dpi-switcher.exe**: command line tool.
 
           Close G HUB or Deltaco's own app before using either.
